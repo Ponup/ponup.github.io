@@ -17,4 +17,4 @@ Stars and dates are fetched from GitHub at build time; `src/data/github.json` is
 
 ## Deploy
 
-Pushing to `master` runs `.github/workflows/deploy.yml`. In the repository settings, the Pages source must be **GitHub Actions**.
+Pushing to `main` runs `.github/workflows/deploy.yml`. In the repository settings, the Pages source must be **GitHub Actions**.

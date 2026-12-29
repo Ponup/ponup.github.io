@@ -1,7 +1,7 @@
 name: Deploy
 on:
   push:
-    branches: [master]
+    branches: [main]
   schedule:
     - cron: '17 5 * * 1' # weekly, to refresh stars and dates
   workflow_dispatch:
