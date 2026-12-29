@@ -1,0 +1,50 @@
+---
+import '@fontsource/lilita-one';
+import '@fontsource-variable/nunito';
+import '../styles/site.css';
+interface Props { title: string; description?: string; image?: string }
+const { title, description = 'Ponup is a small studio making small games, strange demos, and PHP extensions nobody asked for. Mostly open source.', image } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
+    <meta name="theme-color" content="#12a79c" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <header class="top">
+      <a href="/" class="logo"><img src="/logo.svg" alt="Ponup" width="362" height="171" /></a>
+      <nav>
+        <a href="/#games">Games</a>
+        <a href="/#php">PHP</a>
+        <a href="/#toys">Toys</a>
+        <a href="/#about">About</a>
+        <a href="https://github.com/Ponup">GitHub</a>
+      </nav>
+    </header>
+    <main id="main"><slot /></main>
+    <footer>
+      <p>Ponup</p>
+      <nav>
+        <a href="https://github.com/Ponup">GitHub</a>
+        <a href="https://x.com/Ponup">X</a>
+        <a href="https://www.facebook.com/Ponup">Facebook</a>
+        <a href="https://linkedin.com/company/Ponup">LinkedIn</a>
+        <a href="/privacy-policy.html">Terms and privacy</a>
+      </nav>
+    </footer>
+  </body>
+</html>

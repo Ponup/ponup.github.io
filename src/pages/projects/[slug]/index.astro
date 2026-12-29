@@ -1,0 +1,70 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image, getImage } from 'astro:assets';
+import Base from '../../../layouts/Base.astro';
+import Cartridge from '../../../components/Cartridge.astro';
+import { repos } from '../../../lib/github';
+
+export async function getStaticPaths() {
+  const shelves = ['games', 'php', 'toys'];
+  const all = (await getCollection('cartridges')).sort(
+    (a, b) => shelves.indexOf(a.data.shelf) - shelves.indexOf(b.data.shelf) || a.data.order - b.data.order,
+  );
+  return all.map((item, i) => ({ params: { slug: item.id }, props: { item, next: all[(i + 1) % all.length] } }));
+}
+const { item, next } = Astro.props;
+const d = item.data;
+const { Content } = await render(item);
+const repo = repos[item.id];
+const url = `https://github.com/Ponup/${item.id}`;
+const pushed = repo && new Date(repo.pushed).toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const og = d.art && d.art.format !== 'svg' ? (await getImage({ src: d.art, format: 'jpeg', width: Math.min(1000, d.art.width) })).src : undefined;
+---
+<Base title={`${d.title} · Ponup`} description={d.tagline} image={og}>
+  <article class="project" style={`--plastic:${d.plastic}`}>
+    <div class="stand">
+      <div id="cart"><Cartridge item={item} eager /></div>
+      <button id="blow" type="button">Blow on it</button>
+      <p id="blown" role="status"></p>
+    </div>
+    <div class="story">
+      <h1>{d.title}</h1>
+      <p class="lede">{d.tagline}</p>
+      <Content />
+      <dl>
+        {repo?.language && <div><dt>Written in</dt><dd>{repo.language}</dd></div>}
+        {repo?.license && <div><dt>Licence</dt><dd>{repo.license}</dd></div>}
+        {repo && repo.stars > 0 && <div><dt>Stars</dt><dd>{repo.stars}</dd></div>}
+        {pushed && <div><dt>Last push</dt><dd>{pushed}</dd></div>}
+      </dl>
+      <p class="actions">
+        <a class="button" href={url}>See the source</a>
+        {d.pecl && <a href={`https://pecl.php.net/package/${d.pecl}`}>Get it from PECL</a>}
+      </p>
+    </div>
+    {d.video && <video class="media" src={`/video/${d.video}.mp4#t=1`} controls muted loop playsinline preload="metadata" aria-label={`${d.title} running`}></video>}
+    {d.wide && <Image class="media" src={d.wide} alt={`Three screens from ${d.title}`} />}
+  </article>
+  <a class="next" href={`/projects/${next.id}/`}>Next cartridge: <b>{next.data.title}</b></a>
+</Base>
+<script>
+  const cart = document.getElementById('cart')!;
+  const said = document.getElementById('blown')!;
+  const lines = ['Still dusty.', 'Try the other end.', 'You felt that do something, right?', "That's mostly spit now.", 'It works! (It always worked.)'];
+  let n = 0;
+  document.getElementById('blow')!.addEventListener('click', () => {
+    said.textContent = lines[n++ % lines.length];
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    cart.animate([{ rotate: '0deg' }, { rotate: '-5deg' }, { rotate: '4deg' }, { rotate: '-2deg' }, { rotate: '0deg' }], 450);
+    for (let i = 0; i < 14; i++) {
+      const dust = document.createElement('i');
+      dust.className = 'dust';
+      dust.style.left = `${20 + Math.random() * 60}%`;
+      cart.append(dust);
+      dust.animate(
+        [{ transform: 'none', opacity: 1 }, { transform: `translate(${(Math.random() - 0.5) * 260}px, ${40 + Math.random() * 90}px) scale(2.4)`, opacity: 0 }],
+        { duration: 600 + Math.random() * 600, easing: 'ease-out' },
+      ).onfinish = () => dust.remove();
+    }
+  });
+</script>

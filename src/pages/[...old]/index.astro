@@ -1,0 +1,16 @@
+---
+import { oldPaths } from '../../data/old-paths.mjs';
+export const getStaticPaths = () => oldPaths.map(({ from, to }) => ({ params: { old: from }, props: { to } }));
+const { to } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Moved</title>
+    <meta http-equiv="refresh" content={`0;url=${to}`} />
+    <meta name="robots" content="noindex" />
+    <link rel="canonical" href={new URL(to, Astro.site)} />
+  </head>
+  <body><a href={to}>This page moved here</a></body>
+</html>

@@ -1,0 +1,62 @@
+---
+import { getCollection } from 'astro:content';
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Cartridge from '../components/Cartridge.astro';
+import { repos } from '../lib/github';
+import pablo from '../assets/people/pablo.jpg';
+import santiago from '../assets/people/santiago.jpg';
+
+const all = (await getCollection('cartridges')).sort((a, b) => a.data.order - b.data.order);
+const lineup = all.filter((c) => c.data.hero).sort((a, b) => a.data.hero! - b.data.hero!);
+const shelves = [
+  { id: 'games', title: 'Games', blurb: 'Some finished, some not. The dust is original.' },
+  { id: 'php', title: 'PHP was not meant for this', blurb: 'Windows, 3D and sound, in the language of contact forms. We wrote the extensions, then had to prove they worked.' },
+  { id: 'toys', title: 'Toys', blurb: 'No score, no ending, no point. Lovely, though.' },
+];
+const contact = 'https://docs.google.com/forms/d/e/1FAIpQLSfg3RY2TE5eMsYpp3GXs-JMg416smhOOh7PSwUqoEmgmdh_lw/viewform';
+---
+<Base title="Ponup: small games, strange demos">
+  <section class="hero">
+    <div class="pitch">
+      <h1>Small games, strange demos, too much PHP</h1>
+      <p>We're a very small studio with a shelf full of cartridges. Nearly all of it is on GitHub, so you can take things apart and see what we did.</p>
+    </div>
+    <div class="lineup">
+      {lineup.map((c) => <a href={`/projects/${c.id}/`}><Cartridge item={c} eager /></a>)}
+    </div>
+  </section>
+
+  {shelves.map((s) => (
+    <section class={`shelf ${s.id}`} id={s.id}>
+      <h2>{s.title}</h2>
+      <p class="blurb">{s.blurb}</p>
+      <ul>
+        {all.filter((c) => c.data.shelf === s.id).map((c) => {
+          const stars = repos[c.id]?.stars ?? 0;
+          return (
+            <li>
+              <a href={`/projects/${c.id}/`}>
+                <Cartridge item={c} />
+                <span class="tag">{c.data.tagline}{stars >= 5 && <b> ★ {stars}</b>}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  ))}
+
+  <section class="about" id="about">
+    <div>
+      <h2>Who did this</h2>
+      <p>Ponup is Pablo and Santiago. We like games that don't need instructions, and code that other people can poke at.</p>
+      <p>If something here is useful, take it. If something here is broken, it's probably older than your phone, but do open an issue.</p>
+      <p class="actions"><a class="button" href="https://github.com/Ponup">Browse the source</a> <a href={contact}>Write to us</a></p>
+    </div>
+    <div class="people">
+      <figure><Image src={pablo} alt="Pablo's avatar: a wide-eyed cartoon man in a pink hat" width={320} height={320} /><figcaption><b>Pablo</b> Draws it, then codes it</figcaption></figure>
+      <figure><Image src={santiago} alt="Santiago" width={320} height={320} /><figcaption><b>Santiago</b> Codes it, often in PHP</figcaption></figure>
+    </div>
+  </section>
+</Base>
