@@ -1,62 +1,94 @@
 ---
-import { getCollection } from 'astro:content';
 import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
-import Cartridge from '../components/Cartridge.astro';
-import { repos } from '../lib/github';
+import Art from '../components/Art.astro';
+import { projects } from '../lib/projects';
 import pablo from '../assets/people/pablo.jpg';
 import santiago from '../assets/people/santiago.jpg';
+import icelevel from '../assets/hurry-hard/icelevel.webp';
+import outdoor from '../assets/hurry-hard/outdoor.webp';
+import replay from '../assets/hurry-hard/replay.webp';
+import wheelchair from '../assets/hurry-hard/wheelchair.webp';
 
-const all = (await getCollection('cartridges')).sort((a, b) => a.data.order - b.data.order);
-const lineup = all.filter((c) => c.data.hero).sort((a, b) => a.data.hero! - b.data.hero!);
-const shelves = [
-  { id: 'games', title: 'Games', blurb: 'Some finished, some not. The dust is original.' },
-  { id: 'php', title: 'PHP was not meant for this', blurb: 'Windows, 3D and sound, in the language of contact forms. We wrote the extensions, then had to prove they worked.' },
-  { id: 'toys', title: 'Toys', blurb: 'No score, no ending, no point. Lovely, though.' },
-];
+const game = 'https://www.curlingsimulator.com/';
+const picks = projects.filter((p) => p.data.pick).sort((a, b) => a.data.pick! - b.data.pick!);
 const contact = 'https://docs.google.com/forms/d/e/1FAIpQLSfg3RY2TE5eMsYpp3GXs-JMg416smhOOh7PSwUqoEmgmdh_lw/viewform';
+const half = '(max-width: 760px) 92vw, 600px';
 ---
-<Base title="Ponup: small games, strange demos">
+<Base title="Ponup Games: makers of HURRY HARD! Curling Simulator" overlay>
   <section class="hero">
-    <div class="pitch">
-      <h1>Small games, strange demos, too much PHP</h1>
-      <p>We're a very small studio with a shelf full of cartridges. Nearly all of it is on GitHub, so you can take things apart and see what we did.</p>
+    <video id="film" src="/hurry-hard/hero.mp4" poster="/hurry-hard/hero.webp" autoplay muted loop playsinline aria-hidden="true" tabindex="-1"></video>
+    <div class="hero-in">
+      <h1><img src="/hurry-hard/logo.svg" alt="HURRY HARD! Curling Simulator" width="720" height="360" /></h1>
+      <p class="lead">A realistic 3D curling simulator from Ponup Games. Read the ice, deliver the stone, and sweep it onto the button.</p>
+      <p class="actions">
+        <a class="button play" href={`${game}play/`}>Play free online</a>
+        <a href={game}>Visit the game's website</a>
+      </p>
     </div>
-    <div class="lineup">
-      {lineup.map((c) => <a href={`/projects/${c.id}/`}><Cartridge item={c} eager /></a>)}
+    <button id="pause" type="button" hidden>Pause video</button>
+  </section>
+
+  <section class="band" id="game">
+    <div class="intro">
+      <h2>Curling, taken seriously</h2>
+      <p>Play a quick match, practise at the club, or take one of 81 nations to a world championship. It runs in your browser, with mouse, keyboard, gamepad or touch. No account, nothing to install.</p>
+    </div>
+    <video class="trailer" src={`${game}media/trailer.mp4`} poster="/hurry-hard/trailer.webp" controls playsinline preload="none" width="1280" height="720" aria-label="HURRY HARD! trailer, one minute, with sound"></video>
+    <div class="features">
+      <figure>
+        <Image src={icelevel} alt="A stone at ice level between two brooms" widths={[480, 800, 1280]} sizes={half} />
+        <figcaption><h3>The ice remembers</h3><p>Every stone and broom wears the pebble, so a draw that was perfect in the first end can run long in the sixth.</p></figcaption>
+      </figure>
+      <figure>
+        <Image src={wheelchair} alt="A wheelchair curler delivers a stone with a stick, a teammate behind" widths={[480, 800, 1280]} sizes={half} />
+        <figcaption><h3>Five forms of the game</h3><p>Men, women, mixed, mixed doubles and wheelchair, each with its own teams, rules and tactics.</p></figcaption>
+      </figure>
+      <figure>
+        <Image src={replay} alt="Slow-motion replay of a double takeout with shot statistics" widths={[480, 800, 1280]} sizes={half} />
+        <figcaption><h3>Shown like a TV broadcast</h3><p>Thirteen cameras, team introductions, a commentator, and slow-motion replays of the shots that mattered.</p></figcaption>
+      </figure>
+      <figure>
+        <Image src={outdoor} alt="Two players sweep on the outdoor rink, between firs and mountains" widths={[480, 800, 1280]} sizes={half} />
+        <figcaption><h3>From the club to the final</h3><p>Four venues: a local club, an outdoor rink in the mountains, an arena, and the final under spotlights.</p></figcaption>
+      </figure>
     </div>
   </section>
 
-  {shelves.map((s) => (
-    <section class={`shelf ${s.id}`} id={s.id}>
-      <h2>{s.title}</h2>
-      <p class="blurb">{s.blurb}</p>
-      <ul>
-        {all.filter((c) => c.data.shelf === s.id).map((c) => {
-          const stars = repos[c.id]?.stars ?? 0;
-          return (
-            <li>
-              <a href={`/projects/${c.id}/`}>
-                <Cartridge item={c} />
-                <span class="tag">{c.data.tagline}{stars >= 5 && <b> ★ {stars}</b>}</span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
-    </section>
-  ))}
-
-  <section class="about" id="about">
+  <section class="band studio" id="studio">
     <div>
-      <h2>Who did this</h2>
-      <p>Ponup is Pablo and Santiago. We like games that don't need instructions, and code that other people can poke at.</p>
-      <p>If something here is useful, take it. If something here is broken, it's probably older than your phone, but do open an issue.</p>
-      <p class="actions"><a class="button" href="https://github.com/Ponup">Browse the source</a> <a href={contact}>Write to us</a></p>
+      <h2>An independent studio of two</h2>
+      <p>Ponup Games is Pablo and Santiago. We make games, and publish much of our other work as open source.</p>
+      <p class="actions"><a class="button" href={contact}>Contact us</a> <a href="https://github.com/Ponup">Ponup on GitHub</a></p>
     </div>
-    <div class="people">
-      <figure><Image src={pablo} alt="Pablo's avatar: a wide-eyed cartoon man in a pink hat" width={320} height={320} /><figcaption><b>Pablo</b> Draws it, then codes it</figcaption></figure>
-      <figure><Image src={santiago} alt="Santiago" width={320} height={320} /><figcaption><b>Santiago</b> Codes it, often in PHP</figcaption></figure>
+    <ul class="people">
+      <li><Image src={pablo} alt="" width={100} height={100} /><div><h3>Pablo Lizardo</h3><p>Graphic designer and developer</p><a href="https://www.linkedin.com/in/pablolizardo/" aria-label="Pablo Lizardo on LinkedIn">LinkedIn</a></div></li>
+      <li><Image src={santiago} alt="" width={192} height={192} /><div><h3>Santiago Lizardo</h3><p>Developer</p><a href="https://www.linkedin.com/in/santiagolizardo/" aria-label="Santiago Lizardo on LinkedIn">LinkedIn</a></div></li>
+    </ul>
+  </section>
+
+  <section class="band more">
+    <div class="intro">
+      <h2>Smaller projects</h2>
+      <p>Prototypes, open source tools and experiments from over the years.</p>
     </div>
+    <ul class="picks">
+      {picks.map((p) => (
+        <li><a href={`/projects/${p.id}/`}><Art item={p} width={560} decorative /><b>{p.data.title}</b><span>{p.data.tagline}</span></a></li>
+      ))}
+    </ul>
+    <p class="actions"><a href="/projects/">See all {projects.length} projects</a></p>
   </section>
 </Base>
+<script>
+  const film = document.getElementById('film') as HTMLVideoElement;
+  const pause = document.getElementById('pause') as HTMLButtonElement;
+  const label = () => { pause.textContent = film.paused ? 'Play video' : 'Pause video'; };
+  // No moving background for those who asked for less motion.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { film.autoplay = false; film.pause(); }
+  film.addEventListener('play', label);
+  film.addEventListener('pause', label);
+  pause.addEventListener('click', () => (film.paused ? film.play() : film.pause()));
+  label();
+  pause.hidden = false;
+</script>

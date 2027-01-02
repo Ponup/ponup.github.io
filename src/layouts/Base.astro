@@ -1,9 +1,13 @@
 ---
-import '@fontsource/lilita-one';
-import '@fontsource-variable/nunito';
+import '@fontsource-variable/archivo/wdth.css';
 import '../styles/site.css';
-interface Props { title: string; description?: string; image?: string }
-const { title, description = 'Ponup is a small studio making small games, strange demos, and PHP extensions nobody asked for. Mostly open source.', image } = Astro.props;
+interface Props { title: string; description?: string; image?: string; overlay?: boolean }
+const {
+  title,
+  description = 'Ponup Games is a small independent studio, the makers of HURRY HARD! Curling Simulator. Play it free in your browser.',
+  image = '/hurry-hard/share.jpg',
+  overlay = false, // header on top of the page's opening picture
+} = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
 <!doctype html>
@@ -14,32 +18,35 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    <meta property="og:site_name" content="Ponup Games" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:type" content="website" />
-    {image && <meta property="og:image" content={new URL(image, Astro.site)} />}
-    <meta name="theme-color" content="#12a79c" />
-    <link rel="icon" href="/favicon.ico" />
+    <meta property="og:image" content={new URL(image, Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#0b2b2d" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="top">
-      <a href="/" class="logo"><img src="/logo.svg" alt="Ponup" width="362" height="171" /></a>
-      <nav>
-        <a href="/#games">Games</a>
-        <a href="/#php">PHP</a>
-        <a href="/#toys">Toys</a>
-        <a href="/#about">About</a>
-        <a href="https://github.com/Ponup">GitHub</a>
+    <header class:list={['top', { overlay }]}>
+      <a href="/" class="logo"><img src="/logo.svg" alt="Ponup Games, home" width="362" height="171" /></a>
+      <nav aria-label="Main">
+        <a href="/#game">Our game</a>
+        <a href="/projects/">Projects</a>
+        <a href="/#studio">Studio</a>
       </nav>
     </header>
     <main id="main"><slot /></main>
     <footer>
-      <p>Ponup</p>
-      <nav>
+      <p>© Ponup Games</p>
+      <nav aria-label="Footer">
+        <a href="https://www.curlingsimulator.com/">HURRY HARD!</a>
         <a href="https://github.com/Ponup">GitHub</a>
+        <a href="https://www.youtube.com/ponup">YouTube</a>
         <a href="https://x.com/Ponup">X</a>
         <a href="https://www.facebook.com/Ponup">Facebook</a>
         <a href="https://linkedin.com/company/Ponup">LinkedIn</a>

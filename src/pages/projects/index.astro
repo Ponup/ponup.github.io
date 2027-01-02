@@ -1,0 +1,36 @@
+---
+import Base from '../../layouts/Base.astro';
+import Art from '../../components/Art.astro';
+import { groups, projects } from '../../lib/projects';
+import { repos } from '../../lib/github';
+---
+<Base title="Projects · Ponup Games" description="Small games, PHP multimedia extensions and experiments by Ponup Games. Mostly open source.">
+  <div class="band catalogue">
+    <div class="intro">
+      <h1>Projects</h1>
+      <p>The smaller things we have made besides <a href="/#game">HURRY HARD!</a>, with their source on <a href="https://github.com/Ponup">GitHub</a>.</p>
+    </div>
+    {groups.map((g) => (
+      <section id={g.id}>
+        <div class="about-group"><h2>{g.title}</h2><p>{g.blurb}</p></div>
+        <ul>
+          {projects.filter((p) => p.data.group === g.id).map((p) => {
+            const repo = repos[p.id];
+            return (
+              <li>
+                <a href={`/projects/${p.id}/`}>
+                  <Art item={p} width={256} decorative />
+                  <div>
+                    <b>{p.data.title}</b>
+                    <span>{p.data.tagline}</span>
+                    {repo?.language && <small>{repo.language}{repo.stars >= 5 && `, ${repo.stars} stars`}</small>}
+                  </div>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+    ))}
+  </div>
+</Base>
